@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.varun.banking.model.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.sqs.SqsClient;
@@ -17,18 +18,26 @@ public class SqsService {
     private final SqsClient sqsClient;
     private final ObjectMapper objectMapper;
     
-    @Value("${aws.sqs.transaction-queue}")
+    @Value("${aws.sqs.transaction-queue:}")
     private String transactionQueueUrl;
     
-    @Value("${aws.sqs.audit-queue}")
+    @Value("${aws.sqs.audit-queue:}")
     private String auditQueueUrl;
     
-    public SqsService(SqsClient sqsClient, ObjectMapper objectMapper) {
+    @Value("${banking.aws.enabled:false}")
+    private boolean awsEnabled;
+    
+    public SqsService(@Autowired(required = false) SqsClient sqsClient, ObjectMapper objectMapper) {
         this.sqsClient = sqsClient;
         this.objectMapper = objectMapper;
     }
     
     public void sendTransactionMessage(Transaction transaction) {
+        if (!awsEnabled || sqsClient == null) {
+            logger.debug("AWS SQS disabled - skipping transaction message for transaction: {}", transaction.getId());
+            return;
+        }
+        
         try {
             String messageBody = objectMapper.writeValueAsString(transaction);
             
@@ -46,6 +55,11 @@ public class SqsService {
     }
     
     public void sendAuditMessage(String auditData) {
+        if (!awsEnabled || sqsClient == null) {
+            logger.debug("AWS SQS disabled - skipping audit message");
+            return;
+        }
+        
         try {
             SendMessageRequest request = SendMessageRequest.builder()
                     .queueUrl(auditQueueUrl)

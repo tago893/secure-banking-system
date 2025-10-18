@@ -2,6 +2,7 @@ package com.varun.banking.aws;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.SdkBytes;
@@ -18,18 +19,22 @@ public class EncryptionService {
     
     private final KmsClient kmsClient;
     
-    @Value("${aws.kms.key-id}")
+    @Value("${aws.kms.key-id:}")
     private String kmsKeyId;
     
-    @Value("${banking.encryption.enabled:true}")
+    @Value("${banking.encryption.enabled:false}")
     private boolean encryptionEnabled;
     
-    public EncryptionService(KmsClient kmsClient) {
+    @Value("${banking.aws.enabled:false}")
+    private boolean awsEnabled;
+    
+    public EncryptionService(@Autowired(required = false) KmsClient kmsClient) {
         this.kmsClient = kmsClient;
     }
     
     public String encrypt(String plaintext) {
-        if (!encryptionEnabled) {
+        if (!encryptionEnabled || !awsEnabled || kmsClient == null) {
+            logger.debug("Encryption disabled - returning plaintext");
             return plaintext;
         }
         
@@ -49,7 +54,8 @@ public class EncryptionService {
     }
     
     public String decrypt(String encryptedData) {
-        if (!encryptionEnabled) {
+        if (!encryptionEnabled || !awsEnabled || kmsClient == null) {
+            logger.debug("Encryption disabled - returning data as-is");
             return encryptedData;
         }
         
