@@ -189,20 +189,38 @@ public class BankingSystemTest {
         String acc3 = bank.createAccount(1002, 750);
         String acc4 = bank.createAccount(1003, 200);
         
-        // Test top 3 spenders
-        List<String> top3 = bank.getTopNSpenders(1004, 3);
+        // Make some spending transactions
+        bank.withdraw(1004, acc1, 300); // acc1 spends 300
+        bank.withdraw(1005, acc2, 100); // acc2 spends 100
+        bank.withdraw(1006, acc3, 200); // acc3 spends 200
+        bank.transfer(1007, acc1, acc4, 150); // acc1 spends another 150 (total 450)
+        bank.transfer(1008, acc3, acc2, 50);  // acc3 spends another 50 (total 250)
+        
+        // Test top 3 spenders - acc1 (450), acc3 (250), acc2 (100)
+        List<String> top3 = bank.getTopNSpenders(1009, 3);
+        System.out.println("✓ Top 3 spenders by spending amount: " + top3);
         assert top3.size() == 3 : "Should return 3 spenders";
-        assert top3.get(0).equals(acc1) : "Top spender should be acc1";
-        System.out.println("✓ Top 3 spenders: " + top3);
+        assert top3.get(0).equals(acc1) : "Top spender should be acc1 (spent 450)";
+        assert top3.get(1).equals(acc3) : "Second spender should be acc3 (spent 250)";
+        assert top3.get(2).equals(acc2) : "Third spender should be acc2 (spent 100)";
         
         // Test top 2 spenders
-        List<String> top2 = bank.getTopNSpenders(1005, 2);
+        List<String> top2 = bank.getTopNSpenders(1010, 2);
         assert top2.size() == 2 : "Should return 2 spenders";
+        assert top2.get(0).equals(acc1) : "Top spender should be acc1";
+        assert top2.get(1).equals(acc3) : "Second spender should be acc3";
         System.out.println("✓ Top 2 spenders: " + top2);
         
-        // Test empty accounts
+        // Test accounts with no spending
+        BankingSystem noSpendingBank = new BankingSystem();
+        noSpendingBank.createAccount(1011, 1000); // Just create, no spending
+        List<String> noSpending = noSpendingBank.getTopNSpenders(1012, 5);
+        assert noSpending.isEmpty() : "Accounts with no spending should return empty list";
+        System.out.println("✓ No spending accounts correctly returns empty list");
+        
+        // Test empty bank
         BankingSystem emptyBank = new BankingSystem();
-        List<String> empty = emptyBank.getTopNSpenders(1006, 5);
+        List<String> empty = emptyBank.getTopNSpenders(1013, 5);
         assert empty.isEmpty() : "Empty bank should return empty list";
         System.out.println("✓ Empty bank correctly returns empty list");
         

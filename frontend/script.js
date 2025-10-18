@@ -257,7 +257,7 @@ function showTab(tabName) {
     event.target.classList.add('active');
 }
 
-// Analytics functions
+// Analytics functions - CORRECTED TOP SPENDERS LOGIC
 function getTopSpenders() {
     const n = parseInt(document.getElementById('topSpendersCount').value);
 
@@ -266,23 +266,40 @@ function getTopSpenders() {
         return;
     }
 
-    // Convert accounts to array and sort by balance
-    const accountsArray = Array.from(bankingSystem.accounts.values())
-        .filter(account => account.balance > 0)
-        .sort((a, b) => b.balance - a.balance)
+    // Calculate spending for each account
+    const accountSpending = new Map();
+
+    // Initialize all accounts with 0 spending
+    bankingSystem.accounts.forEach((account, accountId) => {
+        accountSpending.set(accountId, 0);
+    });
+
+    // Calculate total spending from transactions (withdrawals + transfers out)
+    bankingSystem.transactions.forEach(transaction => {
+        if (transaction.from && (transaction.type === 'withdraw' || transaction.type === 'transfer')) {
+            const currentSpending = accountSpending.get(transaction.from) || 0;
+            accountSpending.set(transaction.from, currentSpending + transaction.amount);
+        }
+    });
+
+    // Convert to array and sort by spending (highest first)
+    const spendersArray = Array.from(accountSpending.entries())
+        .filter(([accountId, spending]) => spending > 0) // Only accounts that have spent money
+        .sort((a, b) => b[1] - a[1]) // Sort by spending amount descending
         .slice(0, n);
 
-    if (accountsArray.length === 0) {
-        bankingSystem.showResult('topSpendersResult', 'No accounts with positive balance', 'info');
+    if (spendersArray.length === 0) {
+        bankingSystem.showResult('topSpendersResult', 'No accounts have made any spending transactions', 'info');
         return;
     }
 
-    let html = '<h3>Top Spenders:</h3>';
-    accountsArray.forEach((account, index) => {
+    let html = '<h3>Top Spenders (by total spending):</h3>';
+    spendersArray.forEach(([accountId, spending], index) => {
+        const account = bankingSystem.accounts.get(accountId);
         html += `
             <div class="spender-item">
-                <span><strong>${account.accountId}</strong></span>
-                <span>$${account.balance}</span>
+                <span><strong>${accountId}</strong></span>
+                <span>Spent: $${spending} | Balance: $${account.balance}</span>
                 <span class="spender-rank">${index + 1}</span>
             </div>
         `;

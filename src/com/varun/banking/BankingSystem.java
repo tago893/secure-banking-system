@@ -76,7 +76,7 @@ public class BankingSystem {
 
         int balance_1 = account1.balance - amount;
         account1.setBalance(balance_1);
-        int balance_2 = account2.balance + account1.balance;
+        int balance_2 = account2.balance + amount;
         account2.setBalance(balance_2);
 
         transactions t = new transactions(timestamp,fromAccountId,toAccountId,"transfer",amount);
@@ -85,31 +85,42 @@ public class BankingSystem {
         return true;
     }
 
-    public List<String> getTopNSpenders(int timestamp,int n){
+    public List<String> getTopNSpenders(int timestamp, int n){
         if(accounts.isEmpty()){
             return new ArrayList<>();
         }
-        // Min-heap that keeps top N spenders (by balance)
-        PriorityQueue<Account> queue = new PriorityQueue<>((a, b) -> Integer.compare(a.get_balance(), b.get_balance()));
-        for (String id : accounts.keySet()) {
-            Account acc = accounts.get(id);
-            // simple safety checks
-            if (acc == null || acc.get_balance() <= 0) continue;
-            queue.offer(acc);
-            if (queue.size() > n) {
-                queue.poll(); // remove smallest balance
+        
+        // Calculate total spending for each account
+        HashMap<String, Integer> accountSpending = new HashMap<>();
+        
+        // Initialize all accounts with 0 spending
+        for (String accountId : accounts.keySet()) {
+            accountSpending.put(accountId, 0);
+        }
+        
+        // Calculate spending from transactions (withdrawals + transfers out)
+        for (transactions transaction : transactions_list) {
+            String fromAccount = transaction.getFrom();
+            String transactionType = transaction.getType();
+            int amount = transaction.getAmount();
+            
+            // Count withdrawals and transfers as spending
+            if (fromAccount != null && !fromAccount.isEmpty() && 
+                (transactionType.equals("withdraw") || transactionType.equals("transfer"))) {
+                accountSpending.put(fromAccount, 
+                    accountSpending.getOrDefault(fromAccount, 0) + amount);
             }
         }
-
-        // Extract top spenders in descending order
-        List<String> topSpenders = new ArrayList<>();
-        while (!queue.isEmpty()) {
-            topSpenders.add(queue.poll().get_accountid());
-        }
-        Collections.reverse(topSpenders); // because we used a min-heap
-
-        return topSpenders;
-
+        
+        // Create a list of account IDs sorted by spending (highest first)
+        List<String> sortedAccounts = new ArrayList<>();
+        accountSpending.entrySet().stream()
+            .filter(entry -> entry.getValue() > 0) // Only include accounts that have spent money
+            .sorted((entry1, entry2) -> Integer.compare(entry2.getValue(), entry1.getValue())) // Sort by spending descending
+            .limit(n) // Take top N
+            .forEach(entry -> sortedAccounts.add(entry.getKey()));
+        
+        return sortedAccounts;
     }
 
     public List<transactions> getTransactions(Integer fromTimestamp, Integer toTimestamp, String sourceAccountId, String targetAccountId, Integer minAmount, Integer maxAmount) {
