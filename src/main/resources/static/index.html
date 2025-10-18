@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Banking System - Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 Secure Banking System</h1>
+            <p>Professional Banking Administration Dashboard</p>
+            <div class="auth-info">
+                <span id="authStatus">Not authenticated</span>
+                <button id="loginBtn" onclick="showLogin()">Login</button>
+                <button id="logoutBtn" onclick="logout()" style="display: none;">Logout</button>
+            </div>
+        </header>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal">
+            <div class="modal-content">
+                <h2>Login to Banking System</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" required>
+                        <small>Use 'user' or 'admin'</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" required>
+                        <small>Use 'password' for user, 'admin123' for admin</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit">Login</button>
+                        <button type="button" onclick="hideLogin()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="mainContent" style="display: none;">
+            <!-- Dashboard Stats -->
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Total Accounts</h3>
+                    <span id="totalAccounts">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Accounts</h3>
+                    <span id="activeAccounts">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Transactions</h3>
+                    <span id="totalTransactions">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Volume</h3>
+                    <span id="totalVolume">$0</span>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <!-- Account Management -->
+                <div class="card">
+                    <h2>Account Management</h2>
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="showTab('create-account')">Create Account</button>
+                        <button class="tab-button" onclick="showTab('account-operations')">Operations</button>
+                        <button class="tab-button" onclick="showTab('account-list')">All Accounts</button>
+                    </div>
+
+                    <!-- Create Account Tab -->
+                    <div id="create-account" class="tab-content active">
+                        <form id="createAccountForm">
+                            <div class="form-group">
+                                <label for="initialDeposit">Initial Deposit ($):</label>
+                                <input type="number" id="initialDeposit" min="0" step="0.01" required>
+                            </div>
+                            <button type="submit">Create Account</button>
+                        </form>
+                        <div id="createAccountResult" class="result"></div>
+                    </div>
+
+                    <!-- Account Operations Tab -->
+                    <div id="account-operations" class="tab-content">
+                        <div class="operation-tabs">
+                            <button class="op-tab-button active" onclick="showOpTab('deposit')">Deposit</button>
+                            <button class="op-tab-button" onclick="showOpTab('withdraw')">Withdraw</button>
+                            <button class="op-tab-button" onclick="showOpTab('transfer')">Transfer</button>
+                            <button class="op-tab-button" onclick="showOpTab('balance')">Balance</button>
+                        </div>
+
+                        <!-- Deposit -->
+                        <div id="deposit" class="op-tab-content active">
+                            <form id="depositForm">
+                                <div class="form-group">
+                                    <label for="depositAccountId">Account ID:</label>
+                                    <input type="text" id="depositAccountId" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="depositAmount">Amount ($):</label>
+                                    <input type="number" id="depositAmount" min="0.01" step="0.01" required>
+                                </div>
+                                <button type="submit">Deposit</button>
+                            </form>
+                            <div id="depositResult" class="result"></div>
+                        </div>
+
+                        <!-- Withdraw -->
+                        <div id="withdraw" class="op-tab-content">
+                            <form id="withdrawForm">
+                                <div class="form-group">
+                                    <label for="withdrawAccountId">Account ID:</label>
+                                    <input type="text" id="withdrawAccountId" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="withdrawAmount">Amount ($):</label>
+                                    <input type="number" id="withdrawAmount" min="0.01" step="0.01" required>
+                                </div>
+                                <button type="submit">Withdraw</button>
+                            </form>
+                            <div id="withdrawResult" class="result"></div>
+                        </div>
+
+                        <!-- Transfer -->
+                        <div id="transfer" class="op-tab-content">
+                            <form id="transferForm">
+                                <div class="form-group">
+                                    <label for="fromAccountId">From Account ID:</label>
+                                    <input type="text" id="fromAccountId" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="toAccountId">To Account ID:</label>
+                                    <input type="text" id="toAccountId" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="transferAmount">Amount ($):</label>
+                                    <input type="number" id="transferAmount" min="0.01" step="0.01" required>
+                                </div>
+                                <button type="submit">Transfer</button>
+                            </form>
+                            <div id="transferResult" class="result"></div>
+                        </div>
+
+                        <!-- Balance -->
+                        <div id="balance" class="op-tab-content">
+                            <form id="balanceForm">
+                                <div class="form-group">
+                                    <label for="balanceAccountId">Account ID:</label>
+                                    <input type="text" id="balanceAccountId" required>
+                                </div>
+                                <button type="submit">Get Balance</button>
+                            </form>
+                            <div id="balanceResult" class="result"></div>
+                        </div>
+                    </div>
+
+                    <!-- Account List Tab -->
+                    <div id="account-list" class="tab-content">
+                        <div class="list-controls">
+                            <button onclick="loadAccounts()">Refresh Accounts</button>
+                            <input type="text" id="searchAccounts" placeholder="Search accounts..."
+                                onkeyup="searchAccounts()">
+                        </div>
+                        <div id="accountsList" class="accounts-list"></div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="card">
+                    <h2>Analytics & Reports</h2>
+
+                    <div class="analytics-section">
+                        <h3>Top Spenders</h3>
+                        <div class="form-group">
+                            <label for="topSpendersCount">Number of top spenders:</label>
+                            <input type="number" id="topSpendersCount" min="1" max="20" value="5">
+                            <button onclick="getTopSpenders()">Get Top Spenders</button>
+                        </div>
+                        <div id="topSpendersResult" class="result"></div>
+                    </div>
+
+                    <div class="analytics-section">
+                        <h3>Transaction History</h3>
+                        <div class="transaction-filters">
+                            <div class="form-group">
+                                <label for="sourceAccountFilter">Source Account:</label>
+                                <input type="text" id="sourceAccountFilter" placeholder="Optional">
+                            </div>
+                            <div class="form-group">
+                                <label for="targetAccountFilter">Target Account:</label>
+                                <input type="text" id="targetAccountFilter" placeholder="Optional">
+                            </div>
+                            <div class="form-group">
+                                <label for="minAmountFilter">Min Amount ($):</label>
+                                <input type="number" id="minAmountFilter" placeholder="Optional" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="maxAmountFilter">Max Amount ($):</label>
+                                <input type="number" id="maxAmountFilter" placeholder="Optional" step="0.01">
+                            </div>
+                            <button onclick="getTransactions()">Get Transactions</button>
+                            <button onclick="exportTransactions()" class="admin-only">Export CSV</button>
+                        </div>
+                        <div id="transactionsResult" class="result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

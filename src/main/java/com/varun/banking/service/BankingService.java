@@ -181,10 +181,33 @@ public class BankingService {
     }
     
     public List<String> getTopNSpenders(Integer timestamp, Integer n) {
-        return accountRepository.findByIsActiveTrueOrderByBalanceDesc()
-                .stream()
+        // Calculate spending for each account from transactions
+        Map<String, Long> accountSpending = new HashMap<>();
+        
+        // Get all active accounts
+        List<Account> activeAccounts = accountRepository.findByIsActiveTrueOrderByBalanceDesc();
+        for (Account account : activeAccounts) {
+            accountSpending.put(account.getAccountId(), 0L);
+        }
+        
+        // Calculate total spending (withdrawals + transfers out)
+        List<Transaction> allTransactions = transactionRepository.findAll();
+        for (Transaction transaction : allTransactions) {
+            if (transaction.getFromAccount() != null && 
+                (transaction.getType() == TransactionType.WITHDRAW || 
+                 transaction.getType() == TransactionType.TRANSFER)) {
+                String accountId = transaction.getFromAccount().getAccountId();
+                accountSpending.put(accountId, 
+                    accountSpending.getOrDefault(accountId, 0L) + transaction.getAmount());
+            }
+        }
+        
+        // Sort by spending and return top N
+        return accountSpending.entrySet().stream()
+                .filter(entry -> entry.getValue() > 0)
+                .sorted((e1, e2) -> Long.compare(e2.getValue(), e1.getValue()))
                 .limit(n)
-                .map(Account::getAccountId)
+                .map(Map.Entry::getKey)
                 .toList();
     }
     

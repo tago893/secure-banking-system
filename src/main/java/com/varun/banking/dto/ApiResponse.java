@@ -34,6 +34,11 @@ public class ApiResponse<T> {
         return new ApiResponse<>(false, message, null);
     }
     
+    public ApiResponse<T> setData(T data) {
+        this.data = data;
+        return this;
+    }
+    
     // Getters and Setters
     public boolean isSuccess() { return success; }
     public void setSuccess(boolean success) { this.success = success; }
